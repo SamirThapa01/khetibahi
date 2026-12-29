@@ -79,9 +79,6 @@ export default function CropsPage() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="flex items-center justify-center w-11 h-11 rounded-xl text-2xl flex-shrink-0 bg-brand-soft">
-                    {c.emoji}
-                  </span>
                   <div className="min-w-0">
                     <p className="font-display font-semibold text-ink truncate">{c.label}</p>
                     {hasActivity ? (

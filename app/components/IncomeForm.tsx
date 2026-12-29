@@ -17,8 +17,6 @@ import ImageUploadField from "@/app/components/ImageUploadField";
 import { useCrops } from "@/app/hooks/useCrops";
 import { useTodayEntries } from "@/app/hooks/useTodayEntries";
 
-const COMMON_EMOJIS = ["🍅","🥔","🥦","🧅","🥬","🌿","🌱","🫛","🌶️","🥒","🎃","🍆","🥕","🌽","🧄"];
-
 interface IncomeFormProps {
   onSubmit: (data: IncomeFormData) => void;
   onCancel: () => void;
@@ -46,18 +44,16 @@ export default function IncomeForm({ onSubmit, onCancel, initialData, editingId 
   const SALE_CROPS = crops.filter((c) => c.value !== "All Crops");
   const [addingCrop, setAddingCrop] = useState(false);
   const [newCropName, setNewCropName] = useState("");
-  const [newCropEmoji, setNewCropEmoji] = useState("🌱");
   const [cropError, setCropError] = useState("");
 
   async function handleAddCrop() {
     setCropError("");
     try {
-      const created = await addCrop(newCropName, newCropEmoji);
+      const created = await addCrop(newCropName);
       if (created) {
         set("crop", created.value as CropType);
         setAddingCrop(false);
         setNewCropName("");
-        setNewCropEmoji("🌱");
       }
     } catch (err) {
       setCropError(err instanceof Error ? err.message : "Could not add vegetable.");
@@ -207,7 +203,6 @@ export default function IncomeForm({ onSubmit, onCancel, initialData, editingId 
                       : "border-line text-ink-muted hover:border-ink-faint"
                   }`}
                 >
-                  <span>{c.emoji}</span>
                   {c.label}
                 </button>
               ))}
@@ -216,22 +211,13 @@ export default function IncomeForm({ onSubmit, onCancel, initialData, editingId 
                 onClick={() => setAddingCrop(true)}
                 className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm border border-dashed border-ink-faint text-ink-muted hover:border-brand hover:text-brand transition-all"
               >
-                ➕ Add new
+                Add new
               </button>
             </div>
 
             {addingCrop && (
               <div className="mt-2 border border-line rounded-xl p-3 space-y-2 bg-surface-2">
                 <div className="flex gap-2">
-                  <select
-                    value={newCropEmoji}
-                    onChange={(e) => setNewCropEmoji(e.target.value)}
-                    className="w-16 px-2 py-2 rounded-xl border border-line bg-surface text-center text-lg focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                  >
-                    {COMMON_EMOJIS.map((em) => (
-                      <option key={em} value={em}>{em}</option>
-                    ))}
-                  </select>
                   <input
                     type="text"
                     autoFocus

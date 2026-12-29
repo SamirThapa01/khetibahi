@@ -142,7 +142,6 @@ export default function LoanForm({ onSubmit, onCancel, initialData }: LoanFormPr
                       : "border-line text-ink-muted hover:border-ink-faint"
                   }`}
                 >
-                  <span>{s.emoji}</span>
                   {s.label}
                 </button>
               ))}
@@ -162,7 +161,7 @@ export default function LoanForm({ onSubmit, onCancel, initialData }: LoanFormPr
               <option value="">Not tied to a specific crop</option>
               {CROPS.filter((c) => c.value !== "All Crops").map((c) => (
                 <option key={c.value} value={c.value}>
-                  {c.emoji} {c.label}
+                  {c.label}
                 </option>
               ))}
             </select>

@@ -62,12 +62,14 @@ export async function GET(req: NextRequest) {
 
   const crop = searchParams.get("crop");
   const month = searchParams.get("month"); // "YYYY-MM"
+  const year = searchParams.get("year"); // "2026"
   const search = searchParams.get("search");
   const status = searchParams.get("status"); // "Paid" | "Partial" | "Due"
 
   const preMatch: Record<string, unknown> = { userId: new Types.ObjectId(user.userId) };
   if (crop && crop !== "All") preMatch.crop = crop;
   if (month) preMatch.date = { $regex: `^${month}` };
+  else if (year && /^\d{4}$/.test(year)) preMatch.date = { $regex: `^${year}-` };
   if (search) {
     preMatch.$or = [
       { buyer: { $regex: search, $options: "i" } },

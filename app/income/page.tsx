@@ -7,18 +7,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  Download,
-  Inbox,
-  Pencil,
-  Trash2,
-  CheckCircle2,
-  CircleDollarSign,
-  Clock3,
-  Wallet,
-  Users,
-} from "lucide-react";
+import { Plus, Download, Inbox, Pencil, Trash2, CheckCircle2, CircleDollarSign, Clock3, Wallet, Users } from "lucide-react";
 import { useIncomeTable } from "@/app/hooks/useIncomeTable";
 import IncomeForm from "@/app/components/IncomeForm";
 import IncomeFilterBar from "@/app/components/IncomeFilterBar";
@@ -27,7 +16,6 @@ import BuyerHistoryModal from "@/app/components/BuyerHistoryModal";
 import ConfirmDeleteModal from "../components/Confirmdeletemodal";
 import { Income, IncomeFormData } from "@/app/types";
 import { exportIncomeToCSV, formatNPR, getPaymentStatus, amountDueFor } from "@/app/utils/helpers";
-import { CROPS } from "@/app/utils/constants";
 import { ListPageSkeleton } from "@/app/components/Skeleton";
 
 // Visual language for each payment status — reused across the badge and the stat card
@@ -69,7 +57,7 @@ export default function IncomePage() {
   // Is ANY modal open? The add/edit form, the payment modal, the delete confirm modal, or buyer history.
   const isAnyModalOpen = showForm || paying !== null || incomeToDelete !== null || buyerHistoryOpen;
 
-  // 🔒 Lock background scroll while a modal is open — same logic
+  // Lock background scroll while a modal is open — same logic
   // as the Expenses page, just inlined here (no shared hook file).
   useEffect(() => {
     if (!isAnyModalOpen) return;
@@ -196,8 +184,8 @@ export default function IncomePage() {
         {total > 0 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3 min-w-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0 bg-brand-soft">
-                💰
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0 bg-brand-soft">
+                <CircleDollarSign className="w-5 h-5 text-brand" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-brand mb-0.5">Total Income</p>
@@ -208,8 +196,8 @@ export default function IncomePage() {
             </div>
 
             <div className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3 min-w-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0 bg-[#e8f5e9]">
-                ✅
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0 bg-[#e8f5e9]">
+                <CheckCircle2 className="w-5 h-5 text-[#2e7d32]" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-[#2e7d32] mb-0.5">Amount Paid</p>
@@ -220,8 +208,8 @@ export default function IncomePage() {
             </div>
 
             <div className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3 min-w-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0 bg-accent-soft">
-                ⏳
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0 bg-accent-soft">
+                <Clock3 className="w-5 h-5 text-accent" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-accent mb-0.5">Amount Due</p>
@@ -277,7 +265,6 @@ export default function IncomePage() {
                 </thead>
                 <tbody>
                   {sorted.map((inc) => {
-                    const crop = CROPS.find((c) => c.value === inc.crop);
                     const total = inc.quantityKg * inc.ratePerKg;
                     const due = amountDueFor(inc);
                     const status = getPaymentStatus(inc);
@@ -292,7 +279,7 @@ export default function IncomePage() {
                         {/* Crop */}
                         <td className="px-5 py-3">
                           <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-soft text-brand whitespace-nowrap">
-                            {crop?.emoji} {inc.crop}
+                            {inc.crop}
                           </span>
                         </td>
 

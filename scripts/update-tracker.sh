@@ -37,15 +37,15 @@ committed_count=0
 pending_count=0
 
 while IFS= read -r line; do
-  # Only touch lines that look like checklist entries: "- ⬜ path" or "- ✅ path"
-  if [[ "$line" =~ ^-\ (⬜|✅)\ (.+)$ ]]; then
+  # Only touch lines that look like checklist entries: "- [ ] path" or "- [x] path"
+  if [[ "$line" =~ ^-\ \[(\ |x)\]\ (.+)$ ]]; then
     filepath="${BASH_REMATCH[2]}"
     # Ask git: has this exact file ever been part of a commit?
     if git log --oneline -- "$filepath" 2>/dev/null | grep -q .; then
-      echo "- ✅ $filepath" >> "$TMP_FILE"
+      echo "- [x] $filepath" >> "$TMP_FILE"
       committed_count=$((committed_count + 1))
     else
-      echo "- ⬜ $filepath" >> "$TMP_FILE"
+      echo "- [ ] $filepath" >> "$TMP_FILE"
       pending_count=$((pending_count + 1))
     fi
   else
@@ -62,4 +62,4 @@ echo "  Committed: $committed_count / $total"
 echo "  Pending:   $pending_count / $total"
 echo ""
 echo "Next files still pending (pick 2-3 for today):"
-grep "^- ⬜" "$TRACKER_FILE" | head -5
+grep "^- [ ]" "$TRACKER_FILE" | head -5

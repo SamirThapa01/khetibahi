@@ -48,10 +48,10 @@ export default function BudgetForm({ defaultMonth, onSubmit, onCancel }: BudgetF
           <div>
             <label className="block text-sm font-medium text-ink-muted mb-1">Category</label>
             <select value={category} onChange={(e) => setCategory(e.target.value)} className={INPUT_CLS}>
-              <option value="All">🗂️ All Categories</option>
+              <option value="All">All Categories</option>
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
-                  {c.emoji} {c.label}
+                  {c.label}
                 </option>
               ))}
             </select>
@@ -60,10 +60,10 @@ export default function BudgetForm({ defaultMonth, onSubmit, onCancel }: BudgetF
           <div>
             <label className="block text-sm font-medium text-ink-muted mb-1">Crop</label>
             <select value={crop} onChange={(e) => setCrop(e.target.value)} className={INPUT_CLS}>
-              <option value="All">🌾 All Crops</option>
+              <option value="All">All Crops</option>
               {CROPS.filter((c) => c.value !== "All Crops").map((c) => (
                 <option key={c.value} value={c.value}>
-                  {c.emoji} {c.label}
+                  {c.label}
                 </option>
               ))}
             </select>

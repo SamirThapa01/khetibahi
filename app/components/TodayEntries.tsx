@@ -10,17 +10,8 @@
 import { CalendarCheck2, Coins, Wallet, RefreshCw, Calculator } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { formatNPR } from "@/app/utils/helpers";
-import { CATEGORIES, CROPS } from "@/app/utils/constants";
 import { todayBS } from "@/app/utils/nepaliDate";
 import { useTodayEntries, TodayIncomeEntry, TodayExpenseEntry } from "@/app/hooks/useTodayEntries";
-
-function cropEmoji(crop: string) {
-  return CROPS.find((c) => c.value === crop)?.emoji ?? "🌱";
-}
-
-function categoryMeta(category: string) {
-  return CATEGORIES.find((c) => c.value === category);
-}
 
 function timeOf(iso: string) {
   try {
@@ -112,7 +103,6 @@ export default function TodayEntries({ refreshSignal }: TodayEntriesProps) {
                 className="flex items-center justify-between text-sm py-1.5 border-b border-line last:border-0"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-base flex-shrink-0">{cropEmoji(row.entry.crop)}</span>
                   <div className="min-w-0">
                     <p className="text-ink font-medium truncate">
                       {row.entry.quantityKg}kg {row.entry.crop} sold to {row.entry.buyer}
@@ -133,9 +123,6 @@ export default function TodayEntries({ refreshSignal }: TodayEntriesProps) {
                 className="flex items-center justify-between text-sm py-1.5 border-b border-line last:border-0"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-base flex-shrink-0">
-                    {categoryMeta(row.entry.category)?.emoji ?? "🧾"}
-                  </span>
                   <div className="min-w-0">
                     <p className="text-ink font-medium truncate">
                       {row.entry.category}

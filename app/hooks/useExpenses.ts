@@ -26,6 +26,8 @@ import { buildCategorySummaries, buildMonthlySummaries, grandTotal } from "@/app
 import { useInformation } from "../components/Information";
 import { useOfflineQueue } from "./useOfflineQueue";
 import { QueuedMutation, updateQueuedCreateBody, removeQueuedCreate } from "@/lib/offlineQueue";
+import { useYear } from "@/app/context/YearContext";
+import { inYear } from "@/app/utils/year";
 
 
 /** What callers can control via filters */
@@ -45,11 +47,15 @@ const DEFAULT_FILTERS: ExpenseFilters = {
 
 export function useExpenses() {
   // ── Raw state ──────────────────────────────
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [allExpenses, setExpenses] = useState<Expense[]>([]);
   const [filters, setFilters] = useState<ExpenseFilters>(DEFAULT_FILTERS);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { show } = useInformation();
+
+  // Everything this hook returns is limited to the selected year
+  const { year } = useYear();
+  const expenses = useMemo(() => inYear(allExpenses, year), [allExpenses, year]);
 
   // ── Load from the database once on mount ──
   useEffect(() => {

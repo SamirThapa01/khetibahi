@@ -17,7 +17,6 @@ import { useInformation } from "@/app/components/Information";
 export interface CropOption {
   value: string;
   label: string;
-  emoji: string;
   isCustom?: boolean;
 }
 
@@ -30,9 +29,9 @@ export function useCrops() {
     try {
       const res = await fetch("/api/crops");
       if (!res.ok) return;
-      const data: { id: string; name: string; emoji: string }[] = await res.json();
+      const data: { id: string; name: string }[] = await res.json();
       setCustomCrops(
-        data.map((c) => ({ value: c.name, label: c.name, emoji: c.emoji, isCustom: true }))
+        data.map((c) => ({ value: c.name, label: c.name, isCustom: true }))
       );
     } catch {
       // silent — the built-in list still works even if this fails
@@ -66,17 +65,17 @@ export function useCrops() {
   const { isOnline, pendingCount, enqueue } = useOfflineQueue("crops", handleApplied);
 
   /** Adds a new vegetable for this farmer and returns it (or the existing match if it's a dupe). */
-  async function addCrop(name: string, emoji: string): Promise<CropOption | null> {
+  async function addCrop(name: string): Promise<CropOption | null> {
     const trimmed = name.trim();
     if (!trimmed) return null;
 
     if (!isOnline) {
-      const option: CropOption = { value: trimmed, label: trimmed, emoji: emoji || "🌱", isCustom: true };
+      const option: CropOption = { value: trimmed, label: trimmed, isCustom: true };
       setCustomCrops((prev) => (prev.some((c) => c.value === option.value) ? prev : [...prev, option]));
       enqueue({
         method: "POST",
         url: "/api/crops",
-        body: { name: trimmed, emoji: emoji || "🌱" },
+        body: { name: trimmed },
         label: `Add vegetable: ${trimmed}`,
       });
       show("info", "No connection — saved on this device, will sync once you're back online");
@@ -86,7 +85,7 @@ export function useCrops() {
     const res = await fetch("/api/crops", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: trimmed, emoji: emoji || "🌱" }),
+      body: JSON.stringify({ name: trimmed }),
     });
 
     if (!res.ok) {
@@ -95,7 +94,7 @@ export function useCrops() {
     }
 
     const created = await res.json();
-    const option: CropOption = { value: created.name, label: created.name, emoji: created.emoji, isCustom: true };
+    const option: CropOption = { value: created.name, label: created.name, isCustom: true };
 
     setCustomCrops((prev) =>
       prev.some((c) => c.value === option.value) ? prev : [...prev, option]

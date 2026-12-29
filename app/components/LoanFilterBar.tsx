@@ -52,7 +52,7 @@ export default function LoanFilterBar({ filters, onFilter, onReset }: LoanFilter
           <option value="All">All Sources</option>
           {LOAN_SOURCES.map((s) => (
             <option key={s.value} value={s.value}>
-              {s.emoji} {s.label}
+              {s.label}
             </option>
           ))}
         </select>
@@ -63,9 +63,9 @@ export default function LoanFilterBar({ filters, onFilter, onReset }: LoanFilter
           className="flex-1 min-w-[130px] px-3 py-1.5 text-sm rounded-xl border border-line bg-surface text-ink-muted focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
         >
           <option value="All">All Repayments</option>
-          <option value="Paid">✅ Repaid</option>
-          <option value="Partial">🟠 Partial</option>
-          <option value="Due">⏳ Due</option>
+          <option value="Paid">Repaid</option>
+          <option value="Partial">Partial</option>
+          <option value="Due">Due</option>
         </select>
 
         <select

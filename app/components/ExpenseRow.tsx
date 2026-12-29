@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { Pencil, Trash2, Landmark } from "lucide-react";
 import { Expense } from "@/app/types";
-import { CATEGORIES, CROPS } from "@/app/utils/constants";
+import { CATEGORIES } from "@/app/utils/constants";
 import { formatNPR, prettyDateWithBS } from "@/app/utils/helpers";
 import ImageLightbox from "@/app/components/ImageLightbox";
 
@@ -21,7 +21,6 @@ interface ExpenseRowProps {
 
 export default function ExpenseRow({ expense, onEdit, onDelete }: ExpenseRowProps) {
   const cat  = CATEGORIES.find((c) => c.value === expense.category);
-  const crop = CROPS.find((c) => c.value === expense.crop);
   const [showBill, setShowBill] = useState(false);
 
   function handleDelete() {
@@ -32,11 +31,6 @@ export default function ExpenseRow({ expense, onEdit, onDelete }: ExpenseRowProp
 
   return (
     <div className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface-2 transition-colors border-b border-line last:border-0">
-      {/* Category badge */}
-      <span className="flex-shrink-0 text-lg" title={expense.category}>
-        {cat?.emoji ?? "📦"}
-      </span>
-
       {/* Bill photo thumbnail, if attached */}
       {expense.billImage && (
         <button
@@ -65,7 +59,7 @@ export default function ExpenseRow({ expense, onEdit, onDelete }: ExpenseRowProp
           </span>
           {expense.crop !== "All Crops" && (
             <span className="text-xs text-ink-muted">
-              {crop?.emoji} {expense.crop}
+              {expense.crop}
             </span>
           )}
           {expense.subsidyReceived && (

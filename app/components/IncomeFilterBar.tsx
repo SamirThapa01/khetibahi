@@ -8,7 +8,8 @@
 import { Search, X } from "lucide-react";
 import { IncomeFilters } from "@/app/hooks/useIncome";
 import { useCrops } from "@/app/hooks/useCrops";
-import { format, subMonths } from "date-fns";
+import { useYear } from "@/app/context/YearContext";
+import { monthOptions } from "@/app/utils/year";
 
 interface IncomeFilterBarProps {
   filters: IncomeFilters;
@@ -16,17 +17,9 @@ interface IncomeFilterBarProps {
   onReset: () => void;
 }
 
-function monthOptions() {
-  const months: { value: string; label: string }[] = [];
-  for (let i = 0; i < 12; i++) {
-    const d = subMonths(new Date(), i);
-    months.push({ value: format(d, "yyyy-MM"), label: format(d, "MMMM yyyy") });
-  }
-  return months;
-}
-
 export default function IncomeFilterBar({ filters, onFilter, onReset }: IncomeFilterBarProps) {
   const { crops } = useCrops();
+  const { year } = useYear();
   const hasActiveFilters =
     filters.crop !== "All" || filters.month !== "" || filters.search !== "" || filters.status !== "All";
 
@@ -52,7 +45,7 @@ export default function IncomeFilterBar({ filters, onFilter, onReset }: IncomeFi
           <option value="All">All Crops</option>
           {crops.filter((c) => c.value !== "All Crops").map((c) => (
             <option key={c.value} value={c.value}>
-              {c.emoji} {c.label}
+              {c.label}
             </option>
           ))}
         </select>
@@ -63,9 +56,9 @@ export default function IncomeFilterBar({ filters, onFilter, onReset }: IncomeFi
           className="flex-1 min-w-[130px] px-3 py-1.5 text-sm rounded-xl border border-line bg-surface text-ink-muted focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
         >
           <option value="All">All Payments</option>
-          <option value="Paid">✅ Paid</option>
-          <option value="Partial">🟠 Partial</option>
-          <option value="Due">⏳ Due</option>
+          <option value="Paid">Paid</option>
+          <option value="Partial">Partial</option>
+          <option value="Due">Due</option>
         </select>
 
         <select
@@ -73,8 +66,8 @@ export default function IncomeFilterBar({ filters, onFilter, onReset }: IncomeFi
           onChange={(e) => onFilter("month", e.target.value)}
           className="flex-1 min-w-[140px] px-3 py-1.5 text-sm rounded-xl border border-line bg-surface text-ink-muted focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
         >
-          <option value="">All Time</option>
-          {monthOptions().map((m) => (
+          <option value="">All of {year}</option>
+          {monthOptions(year).map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
             </option>

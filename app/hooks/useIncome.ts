@@ -15,6 +15,8 @@ import { grandIncomeTotal, totalAmountDue, getPaymentStatus, buildPaymentStatusS
 import { useInformation } from "../components/Information";
 import { useOfflineQueue } from "./useOfflineQueue";
 import { QueuedMutation, updateQueuedCreateBody, removeQueuedCreate } from "@/lib/offlineQueue";
+import { useYear } from "@/app/context/YearContext";
+import { inYear } from "@/app/utils/year";
 
 
 export interface IncomeFilters {
@@ -32,11 +34,15 @@ const DEFAULT_FILTERS: IncomeFilters = {
 };
 
 export function useIncome() {
-  const [income, setIncome] = useState<Income[]>([]);
+  const [allIncome, setIncome] = useState<Income[]>([]);
   const [filters, setFilters] = useState<IncomeFilters>(DEFAULT_FILTERS);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { show } = useInformation();
+
+  // Everything this hook returns is limited to the selected year
+  const { year } = useYear();
+  const income = useMemo(() => inYear(allIncome, year), [allIncome, year]);
 
   // ── Load from the database once on mount ──
   useEffect(() => {
@@ -219,7 +225,7 @@ export function useIncome() {
    */
   const recordPayment = useCallback(
     async (id: string, extraPaid: number): Promise<void> => {
-      const target = income.find((i) => i.id === id);
+      const target = allIncome.find((i) => i.id === id);
       if (!target) return;
       const total = target.quantityKg * target.ratePerKg;
       const newAmountPaid = Math.min(total, target.amountPaid + extraPaid);
@@ -233,7 +239,7 @@ export function useIncome() {
         note: target.note,
       });
     },
-    [income, updateIncome]
+    [allIncome, updateIncome]
   );
 
   // ── Filtering ─────────────────────────────

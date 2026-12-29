@@ -91,7 +91,7 @@ export default function CropDetailClient({ cropParam }: { cropParam: string }) {
   const qty = pl?.quantitySoldKg ?? 0;
   const due$ = pl?.amountDue ?? 0;
   const isProfit = profit$ >= 0;
-  const cropLabel = `${cropMeta.emoji} ${cropMeta.label}`;
+  const cropLabel = cropMeta.label;
 
   function handleExportAllBuyers() {
     const records = cropIncome.map((inc) => ({
@@ -117,9 +117,6 @@ export default function CropDetailClient({ cropParam }: { cropParam: string }) {
           Back to Crops
         </Link>
         <div className="flex items-center gap-3">
-          <span className="flex items-center justify-center w-12 h-12 rounded-2xl text-2xl flex-shrink-0 bg-brand-soft">
-            {cropMeta.emoji}
-          </span>
           <div>
             <h1 className="text-2xl font-display font-bold text-ink">{cropMeta.label}</h1>
             <p className="text-sm text-ink-muted">

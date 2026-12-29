@@ -16,8 +16,6 @@ import ImageUploadField from "@/app/components/ImageUploadField";
 import { useCrops } from "@/app/hooks/useCrops";
 import { useTodayEntries } from "@/app/hooks/useTodayEntries";
 
-const COMMON_EMOJIS = ["🍅","🥔","🥦","🧅","🥬","🌿","🌱","🫛","🌶️","🥒","🎃","🍆","🥕","🌽","🧄"];
-
 interface ExpenseFormProps {
   onSubmit: (data: ExpenseFormData) => void;
   onCancel: () => void;
@@ -42,18 +40,16 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData, editingId
   const { crops, addCrop } = useCrops();
   const [addingCrop, setAddingCrop] = useState(false);
   const [newCropName, setNewCropName] = useState("");
-  const [newCropEmoji, setNewCropEmoji] = useState("🌱");
   const [cropError, setCropError] = useState("");
 
   async function handleAddCrop() {
     setCropError("");
     try {
-      const created = await addCrop(newCropName, newCropEmoji);
+      const created = await addCrop(newCropName);
       if (created) {
         set("crop", created.value);
         setAddingCrop(false);
         setNewCropName("");
-        setNewCropEmoji("🌱");
       }
     } catch (err) {
       setCropError(err instanceof Error ? err.message : "Could not add vegetable.");
@@ -163,7 +159,6 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData, editingId
                       : "border-line text-ink-muted hover:border-ink-faint"
                   }`}
                 >
-                  <span>{cat.emoji}</span>
                   {cat.label}
                 </button>
               ))}
@@ -189,23 +184,14 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData, editingId
               >
                 {crops.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.emoji} {c.label}
+                    {c.label}
                   </option>
                 ))}
-                <option value="__add_new__">➕ Add new vegetable…</option>
+                <option value="__add_new__">Add new vegetable…</option>
               </select>
             ) : (
               <div className="border border-line rounded-xl p-3 space-y-2 bg-surface-2">
                 <div className="flex gap-2">
-                  <select
-                    value={newCropEmoji}
-                    onChange={(e) => setNewCropEmoji(e.target.value)}
-                    className="w-16 px-2 py-2 rounded-xl border border-line bg-surface text-center text-lg focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                  >
-                    {COMMON_EMOJIS.map((em) => (
-                      <option key={em} value={em}>{em}</option>
-                    ))}
-                  </select>
                   <input
                     type="text"
                     autoFocus

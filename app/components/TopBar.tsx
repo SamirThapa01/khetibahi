@@ -34,6 +34,7 @@ import { useNotifications } from "@/app/hooks/useNotifications";
 import { useOfflineQueueSummary } from "@/app/hooks/useOfflineQueueSummary";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useYear } from "@/app/context/YearContext";
 
 const AUTH_PAGES = ["/login", "/signup"];
 
@@ -46,6 +47,7 @@ export default function TopBar() {
   const { isOnline, pendingCount } = useOfflineQueueSummary();
   const t = useTranslation();
   const { lang, toggleLang } = useLanguage();
+  const { year, setYear, years } = useYear();
 
   if (AUTH_PAGES.includes(pathname) || !user) return null;
 
@@ -86,6 +88,18 @@ export default function TopBar() {
                 : t("topbar.syncing", { count: pendingCount })}
             </span>
           )}
+
+          {/* Year — applies to every page */}
+          <select
+            aria-label="Year"
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            className="px-2 py-1.5 text-sm font-semibold rounded-xl border border-brand/30 bg-brand-soft text-brand focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
 
           {/* Language toggle — EN / ने */}
           <button

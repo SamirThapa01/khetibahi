@@ -7,20 +7,27 @@
 //        never `filteredIncome`).
 // ─────────────────────────────────────────────
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongodb";
 import { Income } from "@/models/Income";
 import { getCurrentUser } from "@/lib/session";
 import { PipelineStage, Types } from "mongoose";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   await dbConnect();
 
+  // ?year=2026 limits the totals to that calendar year
+  const year = new URL(req.url).searchParams.get("year");
+  const match = {
+    userId: new Types.ObjectId(user.userId),
+    ...(year && /^\d{4}$/.test(year) && { date: { $regex: `^${year}-` } }),
+  };
+
   const pipeline: PipelineStage[] = [
-    { $match: { userId: new Types.ObjectId(user.userId) } },
+    { $match: match },
     { $addFields: { saleTotal: { $multiply: ["$quantityKg", "$ratePerKg"] } } },
     {
       $addFields: {
@@ -56,7 +63,7 @@ export async function GET() {
   // needs amountPaid subtracted, so we can't just reuse the bucket totals
   // for that number. Compute it directly instead.
   const dueAgg = await Income.aggregate([
-    { $match: { userId: new Types.ObjectId(user.userId) } },
+    { $match: match },
     {
       $group: {
         _id: null,

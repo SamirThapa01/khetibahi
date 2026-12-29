@@ -11,7 +11,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { X, Search, User, Package, Loader2, Inbox } from "lucide-react";
 import { formatNPR, prettyDateWithBS } from "@/app/utils/helpers";
-import { CROPS } from "@/app/utils/constants";
+import { useYear } from "@/app/context/YearContext";
 
 interface BuyerRecord {
   id: string;
@@ -39,6 +39,7 @@ interface BuyerHistoryModalProps {
 
 export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
   const [buyerNames, setBuyerNames] = useState<string[]>([]);
+  const { year } = useYear();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [records, setRecords] = useState<BuyerRecord[] | null>(null);
@@ -62,7 +63,7 @@ export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/income/buyer?name=${encodeURIComponent(name)}`);
+      const res = await fetch(`/api/income/buyer?name=${encodeURIComponent(name)}&year=${year}`);
       if (!res.ok) {
         setError("Could not load this buyer's history.");
         setRecords(null);
@@ -78,7 +79,7 @@ export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [year]);
 
   function handlePick(name: string) {
     setSelected(name);
@@ -197,14 +198,13 @@ export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
                   {/* Per-sale list */}
                   <div className="divide-y divide-line border border-line rounded-2xl overflow-hidden">
                     {records.map((r) => {
-                      const cropMeta = CROPS.find((c) => c.value === r.crop);
                       return (
                         <div key={r.id} className="px-4 py-3">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-soft text-brand whitespace-nowrap">
-                                  {cropMeta?.emoji} {r.crop}
+                                  {r.crop}
                                 </span>
                                 <span className="text-xs text-ink-faint tabular-nums">{prettyDateWithBS(r.date)}</span>
                               </div>

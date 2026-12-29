@@ -11,7 +11,6 @@ export interface ICrop {
   _id: string;
   userId: Types.ObjectId;
   name: string;   // e.g. "Bhindi", "Karela" — farmer-typed, must be unique per farmer
-  emoji: string;  // e.g. "🥒" — farmer-picked
   createdAt: Date;
 }
 
@@ -19,7 +18,6 @@ const CropSchema = new Schema<ICrop>(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     name: { type: String, required: true, trim: true, maxlength: 40 },
-    emoji: { type: String, required: true, trim: true, default: "🌱" },
   },
   { timestamps: true }
 );

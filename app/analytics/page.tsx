@@ -15,10 +15,10 @@ import { useExpenses } from "@/app/hooks/useExpenses";
 import { useIncome } from "@/app/hooks/useIncome";
 import { useCrops } from "@/app/hooks/useCrops";
 import MonthlyTrendChart from "@/app/components/MonthlyTrendChart";
-import { CROPS } from "@/app/utils/constants";
 import { formatNPR, buildCropProfitLoss, buildPaymentStatusSummary, buildBuyerDues, prettyDateWithBS } from "@/app/utils/helpers";
 import { CropType } from "@/app/types";
 import { AnalyticsSkeleton } from "@/app/components/Skeleton";
+import { useYear } from "@/app/context/YearContext";
 
 const STATUS_META = {
   Paid:    { label: "Paid",    Icon: CheckCircle2,     text: "text-brand",    bg: "bg-brand-soft",    bar: "bg-brand" },
@@ -28,6 +28,7 @@ const STATUS_META = {
 
 export default function AnalyticsPage() {
   const { expenses, monthlySummaries, isLoaded } = useExpenses();
+  const { year } = useYear();
   const { income, isLoaded: incomeLoaded } = useIncome();
   const { crops, loading: cropsLoading } = useCrops();
 
@@ -52,16 +53,13 @@ export default function AnalyticsPage() {
       .map(([crop, total]) => ({
         crop: crop as CropType | "All Crops",
         total,
-        // Look up emoji from the merged list first (covers custom crops),
-        // falling back to the static CROPS list for "All Crops" etc.
-        emoji: crops.find((c) => c.value === crop)?.emoji ?? CROPS.find((c) => c.value === crop)?.emoji ?? "🌱",
       }))
       .sort((a, b) => b.total - a.total);
-  }, [expenses, crops]);
+  }, [expenses]);
 
   const maxCropTotal = cropTotals[0]?.total ?? 1;
 
-  // Payment status breakdown — how much of all-time income is Paid vs Partial vs Due
+  // Payment status breakdown — how much of this year's income is Paid vs Partial vs Due
   const statusSummary = useMemo(() => buildPaymentStatusSummary(income), [income]);
   const totalAllIncome = statusSummary.reduce((sum, s) => sum + s.total, 0) || 1;
 
@@ -94,7 +92,7 @@ export default function AnalyticsPage() {
     return (
       <div className="bg-surface rounded-2xl border border-dashed border-line p-10 text-center">
         <BarChart3 className="w-10 h-10 text-ink-faint mx-auto mb-3" />
-        <h2 className="font-display font-semibold text-ink mb-1">Nothing to analyze yet</h2>
+        <h2 className="font-display font-semibold text-ink mb-1">Nothing to analyze in {year}</h2>
         <p className="text-sm text-ink-muted">
           Add a few expenses and sales first, then come back here for trends and profit/loss.
         </p>
@@ -124,7 +122,6 @@ export default function AnalyticsPage() {
         ) : (
           <div className="space-y-2">
             {activeCropPL.map((c) => {
-              const crop = CROPS.find((cr) => cr.value === c.crop);
               const isProfit = c.profit >= 0;
               return (
                 <div
@@ -133,7 +130,6 @@ export default function AnalyticsPage() {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span>{crop?.emoji}</span>
                       <span className="text-sm font-medium text-ink">{c.crop}</span>
                     </div>
                     <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
@@ -209,7 +205,6 @@ export default function AnalyticsPage() {
           </p>
           <div className="space-y-2">
             {buyerDues.map((b) => {
-              const crop = CROPS.find((c) => c.value === b.crop);
               return (
                 <div
                   key={`${b.buyer}-${b.crop}`}
@@ -217,7 +212,7 @@ export default function AnalyticsPage() {
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-ink truncate">
-                      {crop?.emoji} {b.buyer}
+                      {b.buyer}
                     </p>
                     <p className="text-xs text-ink-muted">
                       {b.crop} · {b.saleCount} sale{b.saleCount === 1 ? "" : "s"} · since {prettyDateWithBS(b.oldestDueDate)}
@@ -274,7 +269,7 @@ export default function AnalyticsPage() {
                 <div key={c.crop}>
                   <div className="flex items-center justify-between text-sm mb-1">
                     <span className="text-ink-muted">
-                      {c.emoji} {c.crop}
+                      {c.crop}
                     </span>
                     <span className="font-semibold text-ink tabular-nums">{formatNPR(c.total)}</span>
                   </div>

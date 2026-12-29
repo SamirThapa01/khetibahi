@@ -9,22 +9,26 @@ import BudgetForm from "@/app/components/BudgetForm";
 import ConfirmDeleteModal from "@/app/components/Confirmdeletemodal";
 import { formatNPR } from "@/app/utils/helpers";
 import { BudgetsSkeleton } from "@/app/components/Skeleton";
+import { useYear } from "@/app/context/YearContext";
 
 export default function BudgetsPage() {
   const { expenses, isLoaded } = useExpenses();
   const { budgets, loading, setBudget, deleteBudget } = useBudgets(expenses);
 
   const currentMonth = format(new Date(), "yyyy-MM");
-  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [pickedMonth, setSelectedMonth] = useState(currentMonth);
+  const { year, isCurrentYear } = useYear();
+  const fallbackMonth = isCurrentYear ? currentMonth : `${year}-12`;
+  const selectedMonth = pickedMonth.startsWith(year) ? pickedMonth : fallbackMonth;
   const [showForm, setShowForm] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const months = useMemo(() => {
-    const set = new Set(budgets.map((b) => b.month));
-    set.add(currentMonth);
+    const set = new Set(budgets.map((b) => b.month).filter((m) => m.startsWith(year)));
+    set.add(fallbackMonth);
     return Array.from(set).sort().reverse();
-  }, [budgets, currentMonth]);
+  }, [budgets, year, fallbackMonth]);
 
   const monthBudgets = budgets.filter((b) => b.month === selectedMonth);
   const totalBudgeted = monthBudgets.reduce((sum, b) => sum + b.amount, 0);

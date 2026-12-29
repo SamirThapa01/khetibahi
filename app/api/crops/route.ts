@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────
 //  /api/crops
 //  GET  → list the logged-in farmer's custom crops
-//  POST → add a new custom crop (name + emoji)
+//  POST → add a new custom crop (name)
 // ─────────────────────────────────────────────
 
 import { NextRequest, NextResponse } from "next/server";
@@ -15,7 +15,6 @@ function serialize(doc: HydratedDocument<ICrop>) {
   return {
     id: doc._id.toString(),
     name: doc.name,
-    emoji: doc.emoji,
     createdAt: doc.createdAt.toISOString(),
   };
 }
@@ -36,7 +35,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const name = (body.name ?? "").toString().trim();
-    const emoji = (body.emoji ?? "🌱").toString().trim();
 
     if (!name) {
       return NextResponse.json({ error: "Vegetable name is required." }, { status: 400 });
@@ -65,7 +63,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(serialize(existing), { status: 200 });
     }
 
-    const created = await Crop.create({ userId: user.userId, name, emoji });
+    const created = await Crop.create({ userId: user.userId, name });
     return NextResponse.json(serialize(created), { status: 201 });
   } catch (err) {
     console.error("create crop error:", err);

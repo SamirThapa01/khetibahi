@@ -6,7 +6,6 @@ import { format, parseISO } from "date-fns";
 import { useRecurringExpenses } from "@/app/hooks/useRecurringExpenses";
 import RecurringExpenseForm, { RecurringExpenseSubmitData } from "@/app/components/RecurringExpenseForm";
 import ConfirmDeleteModal from "@/app/components/Confirmdeletemodal";
-import { CATEGORIES } from "@/app/utils/constants";
 import { formatNPR } from "@/app/utils/helpers";
 import { RecurringSkeleton } from "@/app/components/Skeleton";
 
@@ -47,9 +46,6 @@ export default function RecurringPage() {
     }
   }
 
-  function categoryMeta(category: string) {
-    return CATEGORIES.find((c) => c.value === category);
-  }
 
   if (loading) {
     return <RecurringSkeleton />;
@@ -109,17 +105,8 @@ export default function RecurringPage() {
 
           <div className="bg-surface rounded-2xl border border-line shadow-soft divide-y divide-line">
             {items.map((item) => {
-              const meta = categoryMeta(item.category);
               return (
                 <div key={item._id} className="p-4 flex items-center gap-3">
-                  <span
-                    className={`flex items-center justify-center w-10 h-10 rounded-xl text-lg flex-shrink-0 ${
-                      meta?.bg ?? "bg-surface-2"
-                    }`}
-                  >
-                    {meta?.emoji ?? "💰"}
-                  </span>
-
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-ink truncate">

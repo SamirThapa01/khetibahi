@@ -10,7 +10,6 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Income } from "@/app/types";
-import { CROPS } from "@/app/utils/constants";
 import { formatNPR, prettyDateWithBS } from "@/app/utils/helpers";
 import ImageLightbox from "@/app/components/ImageLightbox";
 
@@ -21,7 +20,6 @@ interface IncomeRowProps {
 }
 
 export default function IncomeRow({ income, onEdit, onDelete }: IncomeRowProps) {
-  const crop = CROPS.find((c) => c.value === income.crop);
   const total = income.quantityKg * income.ratePerKg;
   const due = total - income.amountPaid;
   const [showBill, setShowBill] = useState(false);
@@ -34,10 +32,6 @@ export default function IncomeRow({ income, onEdit, onDelete }: IncomeRowProps) 
 
   return (
     <div className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface-2 transition-colors border-b border-line last:border-0">
-      <span className="flex-shrink-0 text-lg" title={income.crop}>
-        {crop?.emoji ?? "🌱"}
-      </span>
-
       {/* Bill photo thumbnail, if attached */}
       {income.billImage && (
         <button

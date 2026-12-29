@@ -15,16 +15,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  CheckCircle2,
-  CircleDollarSign,
-  Clock3,
-  HandCoins,
-  Percent,
-} from "lucide-react";
+import { Plus, Pencil, Trash2, CheckCircle2, CircleDollarSign, Clock3, HandCoins, Percent } from "lucide-react";
 import { useLoans } from "@/app/hooks/useLoans";
 import LoanForm from "@/app/components/LoanForm";
 import LoanFilterBar from "@/app/components/LoanFilterBar";
@@ -79,7 +70,7 @@ export default function LoansPage() {
 
   const isAnyModalOpen = showForm || repaying !== null || interestPaying !== null || deleteTarget !== null;
 
-  // 🔒 Lock background scroll while a modal is open — same pattern as Income/Expenses pages.
+  // Lock background scroll while a modal is open — same pattern as Income/Expenses pages.
   useEffect(() => {
     if (!isAnyModalOpen) return;
 
@@ -176,8 +167,8 @@ export default function LoansPage() {
         {filteredLoans.length > 0 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3 min-w-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0 bg-negative-soft">
-                🤝
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0 bg-negative-soft">
+                <HandCoins className="w-5 h-5 text-negative" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-negative mb-0.5">Total Udhaar Taken</p>
@@ -188,8 +179,8 @@ export default function LoansPage() {
             </div>
 
             <div className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3 min-w-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0 bg-[#e8f5e9]">
-                ✅
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0 bg-[#e8f5e9]">
+                <CheckCircle2 className="w-5 h-5 text-[#2e7d32]" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-[#2e7d32] mb-0.5">Repaid So Far</p>
@@ -200,8 +191,8 @@ export default function LoansPage() {
             </div>
 
             <div className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3 min-w-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0 bg-accent-soft">
-                ⏳
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl flex-shrink-0 bg-accent-soft">
+                <Clock3 className="w-5 h-5 text-accent" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-accent mb-0.5">Still Owed</p>
@@ -263,10 +254,6 @@ export default function LoansPage() {
 
                 return (
                   <div key={loan.id} className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface-2 transition-colors">
-                    <span className="flex-shrink-0 text-lg" title={loan.source}>
-                      {src?.emoji ?? "🤝"}
-                    </span>
-
                     {loan.billImage && (
                       <button
                         type="button"

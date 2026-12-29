@@ -1,4 +1,4 @@
-# 🌾 KhetiBahi — Farm Expense Tracker
+# KhetiBahi — Farm Expense Tracker
 
 > *Kheti* (खेती) = farming, *Bahi* (बही) = ledger/account book.
 > A simple ledger for your farm's money — pesticide, fertilizer, seeds, labor, transport, and more.
@@ -7,7 +7,7 @@ A clean, mobile-friendly Next.js app to track every rupee spent on your farm. Ev
 
 ---
 
-## ✨ Features
+## Features
 
 - **Email/password accounts** — sign up, log in, log out. Passwords are hashed with bcrypt, sessions use JWT in an httpOnly cookie (see "How Authentication Works" below)
 - **Every farmer's data is private** — expenses and income are tagged with `userId`; the API only ever returns/modifies records that belong to the logged-in user
@@ -26,7 +26,7 @@ A clean, mobile-friendly Next.js app to track every rupee spent on your farm. Ev
 
 ---
 
-## 🧱 Tech Stack
+## Tech Stack
 
 | Layer       | Choice                                  |
 |-------------|------------------------------------------|
@@ -42,7 +42,7 @@ A clean, mobile-friendly Next.js app to track every rupee spent on your farm. Ev
 
 ---
 
-## 📁 Folder Structure
+## Folder Structure
 
 ```
 khetibahi/
@@ -134,7 +134,7 @@ khetibahi/
 
 ---
 
-## 🚀 Setup Instructions
+## Setup Instructions
 
 ### 1. Prerequisites
 - [Node.js](https://nodejs.org/) **v18.18 or later** (v20+ recommended)
@@ -189,7 +189,7 @@ This creates an optimized production build and serves it on port 3000.
 
 ---
 
-## 🌐 Deploying (optional)
+## Deploying (optional)
 
 Deploy on:
 - **[Vercel](https://vercel.com)** (made by the Next.js team — connect your GitHub repo, add `MONGODB_URI` and `JWT_SECRET` under Project Settings → Environment Variables, then deploy)
@@ -198,11 +198,11 @@ Deploy on:
 
 If you used MongoDB Atlas, remember to allow your deployment platform's IP range under Atlas's **Network Access** settings (or allow `0.0.0.0/0` for simplicity, accepting the slightly weaker security that implies).
 
-> ✅ Because data now lives in MongoDB instead of `localStorage`, the same account works across every device — log in from your phone and your laptop and see the same ledger.
+> Because data now lives in MongoDB instead of `localStorage`, the same account works across every device — log in from your phone and your laptop and see the same ledger.
 
 ---
 
-## 🧭 How to Use the App
+## How to Use the App
 
 1. **Sign up (`/signup`)** — create an account with your name, email, and a password (6+ characters).
 2. **Log in (`/login`)** — next time, just log in. Your session lasts 7 days, then you'll need to log in again.
@@ -214,7 +214,7 @@ If you used MongoDB Atlas, remember to allow your deployment platform's IP range
 
 ---
 
-## 🔐 How Authentication Works
+## How Authentication Works
 
 Worth understanding properly, since "how does login actually work" comes up constantly in real-world dev work (and in interviews).
 
@@ -237,7 +237,7 @@ There's no server-side "session table" to clean up — JWTs are *stateless*. `/a
 
 ---
 
-## 🧮 How Profit/Loss Is Calculated
+## How Profit/Loss Is Calculated
 
 This is the part worth understanding properly, since it's the number that actually matters.
 
@@ -268,7 +268,7 @@ If you want per-crop numbers to *include* a fair share of general costs later (e
 
 ---
 
-## 🛣️ Future Improvements (ideas, not implemented)
+## Future Improvements (ideas, not implemented)
 
 - Email verification on signup, and a "forgot password" flow (currently there's no way to recover a lost password except editing the database directly)
 - Rate-limiting login attempts, to slow down brute-force password guessing

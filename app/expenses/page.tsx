@@ -26,18 +26,6 @@ import { CATEGORIES } from "@/app/utils/constants";
 import ConfirmDeleteModal from "../components/Confirmdeletemodal";
 import { ListPageSkeleton } from "@/app/components/Skeleton";
 
-// Icon badge shown inside category stat cards
-const CATEGORY_ICONS: Record<string, { bg: string; icon: string }> = {
-  Seeds:         { bg: "#e8f5e9", icon: "🌱" },
-  Fertilizer:    { bg: "#e3f2fd", icon: "🌿" },
-  Labor:         { bg: "#fce4ec", icon: "👷" },
-  Transport:     { bg: "#fff3e0", icon: "🚛" },
-  Pesticide:     { bg: "#f3e5f5", icon: "🧪" },
-  Irrigation:    { bg: "#e0f7fa", icon: "💧" },
-  Equipment:     { bg: "#ede7f6", icon: "⚙️"  },
-  Miscellaneous: { bg: "#f5f5f5", icon: "📦" },
-};
-
 export default function ExpensesPage() {
   const {
     expenses,
@@ -63,7 +51,7 @@ export default function ExpensesPage() {
   const [expenseToDelete, setExpenseToDelete] = useState<{ id: string; category: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // 🔒 Lock background scroll while the modal is open.
+  // Lock background scroll while the modal is open.
   // Runs every time `showForm` flips true/false.
   useEffect(() => {
     if (!showForm) return; // modal closed → do nothing, no lock needed
@@ -185,19 +173,12 @@ export default function ExpensesPage() {
         {topCategories.length > 0 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {topCategories.map((s) => {
-              const meta = CATEGORY_ICONS[s.category] ?? { bg: "#f5f5f5", icon: "📦" };
               const cat  = CATEGORIES.find((c) => c.value === s.category);
               return (
                 <div
                   key={s.category}
                   className="bg-surface rounded-2xl border border-line p-4 shadow-soft flex items-start gap-3"
                 >
-                  <span
-                    className="flex items-center justify-center w-10 h-10 rounded-xl text-xl flex-shrink-0"
-                    style={{ background: meta.bg }}
-                  >
-                    {meta.icon}
-                  </span>
                   <div className="min-w-0">
                     <p
                       className="text-xs font-medium mb-0.5"

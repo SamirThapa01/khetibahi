@@ -74,7 +74,7 @@ export default function RecurringExpenseForm({ onSubmit, onCancel }: RecurringEx
               <select value={category} onChange={(e) => setCategory(e.target.value)} className={INPUT_CLS}>
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.emoji} {c.label}
+                    {c.label}
                   </option>
                 ))}
               </select>
@@ -84,7 +84,7 @@ export default function RecurringExpenseForm({ onSubmit, onCancel }: RecurringEx
               <select value={crop} onChange={(e) => setCrop(e.target.value)} className={INPUT_CLS}>
                 {CROPS.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.emoji} {c.label}
+                    {c.label}
                   </option>
                 ))}
               </select>
