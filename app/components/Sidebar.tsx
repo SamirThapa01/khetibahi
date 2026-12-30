@@ -39,6 +39,7 @@ const NAV: { href: string; labelKey: TranslationKey; Icon: typeof LayoutDashboar
   { href: "/loans",     labelKey: "nav.loans",     Icon: HandCoins       },
   { href: "/budgets",   labelKey: "nav.budgets",   Icon: PiggyBank       },
   { href: "/recurring", labelKey: "nav.recurring", Icon: Repeat          },
+  { href: "/baali",     labelKey: "nav.baali",     Icon: Sprout          },
   { href: "/crops",     labelKey: "nav.crops",     Icon: Leaf            },
   { href: "/analytics", labelKey: "nav.analytics", Icon: BarChart2       },
 ];

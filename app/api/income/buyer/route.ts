@@ -42,8 +42,6 @@ export async function GET(req: NextRequest) {
     buyer: { $regex: `^${escaped}$`, $options: "i" },
   };
   if (crop) query.crop = crop;
-  const year = searchParams.get("year");
-  if (year && /^\d{4}$/.test(year)) query.date = { $regex: `^${year}-` };
 
   const sales = await Income.find(query).sort({ date: -1, createdAt: -1 });
 

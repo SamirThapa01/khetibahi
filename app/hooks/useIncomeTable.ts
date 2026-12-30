@@ -23,24 +23,24 @@ import { useInformation } from "../components/Information";
 import type { IncomeFilters } from "./useIncome"; // same shape IncomeFilterBar already expects
 import { useOfflineQueue } from "./useOfflineQueue";
 import { QueuedMutation, updateQueuedCreateBody, removeQueuedCreate } from "@/lib/offlineQueue";
-import { useYear } from "@/app/context/YearContext";
 
 const PAGE_SIZE = 10;
 
 const DEFAULT_FILTERS: IncomeFilters = {
   crop: "All",
   month: "",
+  baali: "All",
   search: "",
   status: "All",
 };
 
-function buildQuery(filters: IncomeFilters, year: string, page: number, limit: number | "all") {
+function buildQuery(filters: IncomeFilters, page: number, limit: number | "all") {
   const params = new URLSearchParams();
   params.set("page", String(page));
   params.set("limit", String(limit));
-  params.set("year", year);
   if (filters.crop !== "All") params.set("crop", filters.crop);
   if (filters.month) params.set("month", filters.month);
+  if (filters.baali !== "All") params.set("baali", filters.baali);
   if (filters.search) params.set("search", filters.search);
   if (filters.status !== "All") params.set("status", filters.status);
   return params.toString();
@@ -68,15 +68,12 @@ export function useIncomeTable() {
     return () => clearTimeout(t);
   }, [filters.search]);
 
-  const { year } = useYear();
-  // A month left over from another year is ignored
-  const month = filters.month.startsWith(year) ? filters.month : "";
-  const effectiveFilters: IncomeFilters = { ...filters, month, search: debouncedSearch };
+  const effectiveFilters: IncomeFilters = { ...filters, search: debouncedSearch };
 
   // Any filter change resets to page 1. Done during render (React's
   // documented "adjust state while rendering" pattern) rather than in a
   // useEffect, so it doesn't cost an extra render pass.
-  const filterKey = JSON.stringify([year, effectiveFilters]);
+  const filterKey = JSON.stringify(effectiveFilters);
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -88,7 +85,7 @@ export function useIncomeTable() {
     const thisFetchId = ++fetchIdRef.current;
     (async () => {
       try {
-        const res = await fetch(`/api/income/list?${buildQuery(effectiveFilters, year, page, PAGE_SIZE)}`);
+        const res = await fetch(`/api/income/list?${buildQuery(effectiveFilters, page, PAGE_SIZE)}`);
         if (!res.ok) throw new Error("Could not load income.");
         const body = await res.json();
         if (fetchIdRef.current !== thisFetchId) return;
@@ -105,14 +102,14 @@ export function useIncomeTable() {
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, effectiveFilters.crop, effectiveFilters.month, year, effectiveFilters.search, effectiveFilters.status]);
+  }, [page, effectiveFilters.crop, effectiveFilters.month, effectiveFilters.baali, effectiveFilters.search, effectiveFilters.status]);
 
-  // Stops a slow reply for another year overwriting a newer one
+  // Stops a slow reply for an earlier choice overwriting a newer one
   const summaryIdRef = useRef(0);
   const fetchSummary = useCallback(async () => {
     const thisSummaryId = ++summaryIdRef.current;
     try {
-      const res = await fetch(`/api/income/summary?year=${year}`);
+      const res = await fetch(`/api/income/summary?baali=${filters.baali}`);
       if (!res.ok) throw new Error("Could not load summary.");
       const body = await res.json();
       if (summaryIdRef.current !== thisSummaryId) return;
@@ -122,9 +119,9 @@ export function useIncomeTable() {
     } catch (err) {
       console.error(err);
     }
-  }, [year]);
+  }, [filters.baali]);
 
-  // Fetch the summary on mount and whenever the year changes
+  // Fetch the summary on mount and whenever the baali changes
   useEffect(() => {
     (async () => {
       await fetchSummary();
@@ -132,7 +129,7 @@ export function useIncomeTable() {
   }, [fetchSummary]);
 
   const refetchPage = useCallback(async () => {
-    const res = await fetch(`/api/income/list?${buildQuery(effectiveFilters, year, page, PAGE_SIZE)}`);
+    const res = await fetch(`/api/income/list?${buildQuery(effectiveFilters, page, PAGE_SIZE)}`);
     if (!res.ok) return;
     const body = await res.json();
     setIncome(body.data);
@@ -141,7 +138,7 @@ export function useIncomeTable() {
     setFilteredTotal(body.filteredTotal);
     if (body.data.length === 0 && page > 1) setPage((p) => p - 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, effectiveFilters.crop, effectiveFilters.month, year, effectiveFilters.search, effectiveFilters.status]);
+  }, [page, effectiveFilters.crop, effectiveFilters.month, effectiveFilters.baali, effectiveFilters.search, effectiveFilters.status]);
 
   // ── Offline queue ───────────────────────────
   // Once a queued mutation actually reaches the server, refetch this page
@@ -171,10 +168,10 @@ export function useIncomeTable() {
       // A new record always sorts newest-first onto page 1 — only show it
       // immediately if that's the page currently on screen, so we never
       // inject a row into the middle of some other page's real results.
-      if (page === 1 && data.date.startsWith(year)) {
+      if (page === 1) {
         setIncome((prev) => [optimistic, ...prev].slice(0, PAGE_SIZE));
         setTotal((t) => t + 1);
-        setFilteredTotal((t) => t + data.quantityKg * data.ratePerKg);
+        setFilteredTotal((t) => t + 1);
       }
       enqueue({
         method: "POST",
@@ -205,7 +202,7 @@ export function useIncomeTable() {
       console.error(err);
       setError(err instanceof Error ? err.message : "Could not save income.");
     }
-  }, [isOnline, enqueue, page, year, show, refetchPage, fetchSummary]);
+  }, [isOnline, enqueue, page, show, refetchPage, fetchSummary]);
 
   const updateIncome = useCallback(async (id: string, data: IncomeFormData): Promise<void> => {
     if (!isOnline) {
@@ -296,6 +293,8 @@ export function useIncomeTable() {
       const total = target.quantityKg * target.ratePerKg;
       const newAmountPaid = Math.min(total, target.amountPaid + extraPaid);
       await updateIncome(id, {
+        baaliId: target.baaliId,
+        season: target.season,
         date: target.date,
         crop: target.crop,
         buyer: target.buyer,
@@ -310,12 +309,12 @@ export function useIncomeTable() {
 
   /** Every matching row in one request — used only for CSV export, never for the table */
   const fetchAllForExport = useCallback(async (): Promise<Income[]> => {
-    const res = await fetch(`/api/income/list?${buildQuery(effectiveFilters, year, 1, "all")}`);
+    const res = await fetch(`/api/income/list?${buildQuery(effectiveFilters, 1, "all")}`);
     if (!res.ok) return [];
     const body = await res.json();
     return body.data;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectiveFilters.crop, effectiveFilters.month, year, effectiveFilters.search, effectiveFilters.status]);
+  }, [effectiveFilters.crop, effectiveFilters.month, effectiveFilters.baali, effectiveFilters.search, effectiveFilters.status]);
 
   function setFilter<K extends keyof IncomeFilters>(key: K, value: IncomeFilters[K]) {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -348,7 +347,7 @@ export function useIncomeTable() {
     recordPayment,
     fetchAllForExport,
 
-    filters: { ...filters, month },
+    filters,
     setFilter,
     resetFilters,
   };

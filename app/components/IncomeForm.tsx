@@ -7,15 +7,15 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { X, Save, CheckCircle2, Clock3, CircleDollarSign, AlertTriangle } from "lucide-react";
 import { IncomeFormData, CropType, PaymentStatus } from "@/app/types";
-import { SEASONS } from "@/app/utils/constants";
 import { todayISO, formatNPR, getPaymentStatus } from "@/app/utils/helpers";
 import { adToBS } from "@/app/utils/nepaliDate";
 import ImageUploadField from "@/app/components/ImageUploadField";
 import { useCrops } from "@/app/hooks/useCrops";
 import { useTodayEntries } from "@/app/hooks/useTodayEntries";
+import BaaliSelect from "@/app/components/BaaliSelect";
 
 interface IncomeFormProps {
   onSubmit: (data: IncomeFormData) => void;
@@ -126,9 +126,13 @@ export default function IncomeForm({ onSubmit, onCancel, initialData, editingId 
     onSubmit(form);
   }
 
+  const setBaali = useCallback((baaliId: string) => setForm((prev) => ({ ...prev, baaliId })), []);
+
   function set<K extends keyof IncomeFormData>(key: K, value: IncomeFormData[K]) {
     setForm((prev) => {
       const next = { ...prev, [key]: value };
+      // A baali belongs to one crop
+      if (key === "crop" && value !== prev.crop) next.baaliId = "";
       // Keep amountPaid consistent with the active payment-status pill
       // whenever quantity or rate change the total.
       if (key === "quantityKg" || key === "ratePerKg") {
@@ -248,25 +252,14 @@ export default function IncomeForm({ onSubmit, onCancel, initialData, editingId 
               </div>
             )}
           </div>
-          {/* Season */}
-          <div>
-            <label className="block text-sm font-medium text-ink-muted mb-1">
-              Season <span className="text-ink-faint">(optional)</span>
-            </label>
-            <input
-              list="seasons"
-              type="text"
-              value={form.season ?? ""}
-              onChange={(e) => set("season", e.target.value)}
-              placeholder="e.g. Kharif 2026"
-              className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-            />
-            <datalist id="seasons">
-              {SEASONS.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-          </div>
+          {/* Which planting */}
+          <BaaliSelect
+            crop={form.crop}
+            date={form.date}
+            value={form.baaliId}
+            autoPick={!initialData}
+            onChange={setBaali}
+          />
 
           {/* Buyer */}
           <div>

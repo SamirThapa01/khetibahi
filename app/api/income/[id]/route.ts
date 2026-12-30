@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongodb";
 import { Income } from "@/models/Income";
 import { getCurrentUser } from "@/lib/session";
+import { checkBaaliId } from "@/lib/baali";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -17,12 +18,20 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const body = await req.json();
     const { date, crop, buyer, quantityKg, ratePerKg, amountPaid, note, billImage, season } = body;
+    const { baaliId } = body;
 
     await dbConnect();
 
+    // Only change the baali when one was sent, so other edits keep it
+    const checked = baaliId === undefined ? undefined : await checkBaaliId(user.userId, baaliId, crop);
+    if (checked === null) {
+      return NextResponse.json({ error: "That baali is not for this crop." }, { status: 400 });
+    }
+    const baali = checked === undefined ? {} : { baaliId: checked };
+
     const updated = await Income.findOneAndUpdate(
       { _id: id, userId: user.userId },
-      { date, crop, buyer, quantityKg, ratePerKg, amountPaid, note, billImage: billImage ?? "" , season: season || undefined },
+      { ...baali, date, crop, buyer, quantityKg, ratePerKg, amountPaid, note, billImage: billImage ?? "" , season: season || undefined },
       { new: true, runValidators: true }
     );
 
@@ -41,6 +50,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       note: updated.note,
       billImage: updated.billImage || undefined,
       season: updated.season || undefined,
+      baaliId: updated.baaliId || "",
       createdAt: updated.createdAt.toISOString(),
     });
   } catch (err) {

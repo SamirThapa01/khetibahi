@@ -15,13 +15,12 @@ import { grandIncomeTotal, totalAmountDue, getPaymentStatus, buildPaymentStatusS
 import { useInformation } from "../components/Information";
 import { useOfflineQueue } from "./useOfflineQueue";
 import { QueuedMutation, updateQueuedCreateBody, removeQueuedCreate } from "@/lib/offlineQueue";
-import { useYear } from "@/app/context/YearContext";
-import { inYear } from "@/app/utils/year";
 
 
 export interface IncomeFilters {
   crop: CropType | "All";
   month: string;   // "YYYY-MM" or "" for all
+  baali: string;   // baali id, "none" for General, or "All"
   search: string;  // matches buyer name or note
   status: PaymentStatus | "All"; // Paid / Partial / Due / All
 }
@@ -29,20 +28,17 @@ export interface IncomeFilters {
 const DEFAULT_FILTERS: IncomeFilters = {
   crop: "All",
   month: "",
+  baali: "All",
   search: "",
   status: "All",
 };
 
 export function useIncome() {
-  const [allIncome, setIncome] = useState<Income[]>([]);
+  const [income, setIncome] = useState<Income[]>([]);
   const [filters, setFilters] = useState<IncomeFilters>(DEFAULT_FILTERS);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { show } = useInformation();
-
-  // Everything this hook returns is limited to the selected year
-  const { year } = useYear();
-  const income = useMemo(() => inYear(allIncome, year), [allIncome, year]);
 
   // ── Load from the database once on mount ──
   useEffect(() => {
@@ -225,11 +221,13 @@ export function useIncome() {
    */
   const recordPayment = useCallback(
     async (id: string, extraPaid: number): Promise<void> => {
-      const target = allIncome.find((i) => i.id === id);
+      const target = income.find((i) => i.id === id);
       if (!target) return;
       const total = target.quantityKg * target.ratePerKg;
       const newAmountPaid = Math.min(total, target.amountPaid + extraPaid);
       await updateIncome(id, {
+        baaliId: target.baaliId,
+        season: target.season,
         date: target.date,
         crop: target.crop,
         buyer: target.buyer,
@@ -239,7 +237,7 @@ export function useIncome() {
         note: target.note,
       });
     },
-    [allIncome, updateIncome]
+    [income, updateIncome]
   );
 
   // ── Filtering ─────────────────────────────
@@ -248,6 +246,7 @@ export function useIncome() {
     return income.filter((i) => {
       if (filters.crop !== "All" && i.crop !== filters.crop) return false;
       if (filters.month && !i.date.startsWith(filters.month)) return false;
+      if (filters.baali !== "All" && (i.baaliId || "none") !== filters.baali) return false;
       if (filters.status !== "All" && getPaymentStatus(i) !== filters.status) return false;
       if (
         filters.search &&

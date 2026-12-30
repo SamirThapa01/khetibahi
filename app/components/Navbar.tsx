@@ -15,7 +15,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ListFilter, BarChart2, Coins, Leaf } from "lucide-react";
+import { Sprout, LayoutDashboard, ListFilter, BarChart2, Coins, Leaf } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { TranslationKey } from "@/lib/i18n/en";
 
@@ -23,6 +23,7 @@ const NAV: { href: string; labelKey: TranslationKey; Icon: typeof LayoutDashboar
   { href: "/",          labelKey: "nav.home",      Icon: LayoutDashboard },
   { href: "/income",    labelKey: "nav.income",    Icon: Coins           },
   { href: "/expenses",  labelKey: "nav.expenses",  Icon: ListFilter      },
+  { href: "/baali",     labelKey: "nav.baali",     Icon: Sprout          },
   { href: "/crops",     labelKey: "nav.crops",     Icon: Leaf            },
   { href: "/analytics", labelKey: "nav.stats",     Icon: BarChart2       },
 ];

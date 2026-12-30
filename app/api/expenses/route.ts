@@ -9,6 +9,7 @@ import { dbConnect } from "@/lib/mongodb";
 import { Expense, type IExpense } from "@/models/Expense";
 import { getCurrentUser } from "@/lib/session";
 import { HydratedDocument } from "mongoose";
+import { checkBaaliId } from "@/lib/baali";
 
 /** Shape the frontend's `Expense` type already expects: `id` not `_id` */
 function serialize(doc: HydratedDocument<IExpense>) {
@@ -21,6 +22,7 @@ function serialize(doc: HydratedDocument<IExpense>) {
     note: doc.note,
     billImage: doc.billImage || undefined,
     season: doc.season || undefined, 
+    baaliId: doc.baaliId || "",
     subsidyReceived: doc.subsidyReceived || undefined,
     subsidyProgram: doc.subsidyProgram || undefined,
     subsidyAmount: doc.subsidyAmount ?? undefined,
@@ -46,6 +48,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { date, category, crop, amount, note, billImage,season, subsidyReceived, subsidyProgram, subsidyAmount } = body;
+    const { baaliId } = body;
 
     if (!date || !category || amount === undefined || amount === null) {
       return NextResponse.json({ error: "date, category, and amount are required." }, { status: 400 });
@@ -61,7 +64,12 @@ export async function POST(req: NextRequest) {
     // userId comes from the verified JWT, never from the request body —
     // otherwise anyone could pass someone else's userId and write into
     // their data.
+    const checked = await checkBaaliId(user.userId, baaliId, crop ?? "All Crops");
+    if (checked === null) {
+      return NextResponse.json({ error: "That baali is not for this crop." }, { status: 400 });
+    }
     const created = await Expense.create({
+      baaliId: checked,
       userId: user.userId,
       date,
       category,

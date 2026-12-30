@@ -79,6 +79,7 @@ export const config = {
     "/recurring/:path*",
     "/crops/:path*",
     "/loans/:path*",
+    "/baali/:path*",
     "/profile/:path*",
     "/login",
     "/signup",
@@ -88,6 +89,7 @@ export const config = {
     "/api/recurring/:path*",
     "/api/crops/:path*",
     "/api/loans/:path*",
+    "/api/baali/:path*",
     "/api/user/:path*",
   ],
 };

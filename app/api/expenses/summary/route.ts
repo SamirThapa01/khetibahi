@@ -16,6 +16,7 @@ import { dbConnect } from "@/lib/mongodb";
 import { Expense } from "@/models/Expense";
 import { getCurrentUser } from "@/lib/session";
 import { Types } from "mongoose";
+import { baaliCondition } from "@/lib/baali";
 
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
@@ -23,12 +24,9 @@ export async function GET(req: NextRequest) {
 
   await dbConnect();
 
-  // ?year=2026 limits the totals to that calendar year
-  const year = new URL(req.url).searchParams.get("year");
-  const match = {
-    userId: new Types.ObjectId(user.userId),
-    ...(year && /^\d{4}$/.test(year) && { date: { $regex: `^${year}-` } }),
-  };
+  // ?baali= limits the totals to one planting
+  const baali = baaliCondition(new URL(req.url).searchParams.get("baali"));
+  const match = { userId: new Types.ObjectId(user.userId), ...(baali !== null && { baaliId: baali }) };
 
   const byCategory = await Expense.aggregate([
     { $match: match },

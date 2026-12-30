@@ -37,6 +37,7 @@ export interface IIncome {
   createdAt: Date;
 
    season?: string; 
+  baaliId?: string;
 }
 
 const IncomeSchema = new Schema<IIncome>(
@@ -51,6 +52,7 @@ const IncomeSchema = new Schema<IIncome>(
     note: { type: String, default: "", trim: true },
     billImage: { type: String, default: "" },
     season: { type: String, required: false },
+    baaliId: { type: String, default: "" },
   },
   { timestamps: true }
 );

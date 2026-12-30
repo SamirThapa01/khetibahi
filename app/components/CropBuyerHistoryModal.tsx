@@ -19,7 +19,6 @@ import { useState, useEffect, useCallback } from "react";
 import { X, Search, User, Package, Loader2, Inbox, FileDown } from "lucide-react";
 import { formatNPR, prettyDateWithBS } from "@/app/utils/helpers";
 import { exportBuyerHistoryToPDF, type BuyerHistoryRecord, type BuyerHistorySummary } from "@/app/utils/pdfExport";
-import { useYear } from "@/app/context/YearContext";
 
 interface CropBuyerHistoryModalProps {
   crop: string;        // exact crop value, e.g. "Tomato"
@@ -29,7 +28,6 @@ interface CropBuyerHistoryModalProps {
 
 export default function CropBuyerHistoryModal({ crop, cropLabel, onClose }: CropBuyerHistoryModalProps) {
   const [buyerNames, setBuyerNames] = useState<string[]>([]);
-  const { year } = useYear();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [records, setRecords] = useState<BuyerHistoryRecord[] | null>(null);
@@ -54,7 +52,7 @@ export default function CropBuyerHistoryModal({ crop, cropLabel, onClose }: Crop
     setError(null);
     try {
       const res = await fetch(
-        `/api/income/buyer?name=${encodeURIComponent(name)}&year=${year}&crop=${encodeURIComponent(crop)}`
+        `/api/income/buyer?name=${encodeURIComponent(name)}&crop=${encodeURIComponent(crop)}`
       );
       if (!res.ok) {
         setError("Could not load this buyer's history.");
@@ -71,7 +69,7 @@ export default function CropBuyerHistoryModal({ crop, cropLabel, onClose }: Crop
     } finally {
       setIsLoading(false);
     }
-  }, [crop, year]);
+  }, [crop]);
 
   function handlePick(name: string) {
     setSelected(name);

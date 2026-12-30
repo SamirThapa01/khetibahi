@@ -27,6 +27,7 @@ const ne = {
   "nav.budgets": "बजेट",
   "nav.recurring": "आवर्ती खर्च",
   "nav.crops": "बाली",
+  "nav.baali": "बाली चक्र",
   "nav.analytics": "विश्लेषण",
   "nav.stats": "तथ्याङ्क",
 

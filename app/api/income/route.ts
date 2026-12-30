@@ -9,6 +9,7 @@ import { dbConnect } from "@/lib/mongodb";
 import { Income, type IIncome } from "@/models/Income";
 import { getCurrentUser } from "@/lib/session";
 import { HydratedDocument } from "mongoose";
+import { checkBaaliId } from "@/lib/baali";
 
 function serialize(doc: HydratedDocument<IIncome>) {
   return {
@@ -22,6 +23,7 @@ function serialize(doc: HydratedDocument<IIncome>) {
     note: doc.note,
     billImage: doc.billImage || undefined,
     season: doc.season || undefined,  
+    baaliId: doc.baaliId || "",
     createdAt: doc.createdAt.toISOString(),
   };
 }
@@ -42,6 +44,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { date, crop, buyer, quantityKg, ratePerKg, amountPaid, note, billImage, season } = body;
+    const { baaliId } = body;
 
     if (!date || !crop || !buyer || quantityKg === undefined || ratePerKg === undefined) {
       return NextResponse.json(
@@ -57,7 +60,12 @@ export async function POST(req: NextRequest) {
     }
 
     await dbConnect();
+    const checked = await checkBaaliId(user.userId, baaliId, crop);
+    if (checked === null) {
+      return NextResponse.json({ error: "That baali is not for this crop." }, { status: 400 });
+    }
     const created = await Income.create({
+      baaliId: checked,
       userId: user.userId,
       date,
       crop,

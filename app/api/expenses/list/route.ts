@@ -19,6 +19,7 @@ import { dbConnect } from "@/lib/mongodb";
 import { Expense, type IExpense } from "@/models/Expense";
 import { getCurrentUser } from "@/lib/session";
 import { HydratedDocument, Types } from "mongoose";
+import { baaliCondition } from "@/lib/baali";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -31,6 +32,8 @@ function serialize(doc: HydratedDocument<IExpense>) {
     crop: doc.crop,
     amount: doc.amount,
     note: doc.note,
+    season: doc.season || undefined,
+    baaliId: doc.baaliId || "",
     billImage: doc.billImage || undefined,
     subsidyReceived: doc.subsidyReceived || undefined,
     subsidyProgram: doc.subsidyProgram || undefined,
@@ -60,14 +63,14 @@ export async function GET(req: NextRequest) {
   const category = searchParams.get("category");
   const crop = searchParams.get("crop");
   const month = searchParams.get("month"); // "YYYY-MM"
-  const year = searchParams.get("year"); // "2026"
   const search = searchParams.get("search");
 
   const query: Record<string, unknown> = { userId: new Types.ObjectId(user.userId) };
   if (category && category !== "All") query.category = category;
   if (crop && crop !== "All") query.crop = crop;
   if (month) query.date = { $regex: `^${month}` }; // date is stored as "YYYY-MM-DD"
-  else if (year && /^\d{4}$/.test(year)) query.date = { $regex: `^${year}-` };
+  const baali = baaliCondition(searchParams.get("baali"));
+  if (baali !== null) query.baaliId = baali;
   if (search) {
     query.$or = [
       { note: { $regex: search, $options: "i" } },

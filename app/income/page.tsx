@@ -396,6 +396,8 @@ export default function IncomePage() {
                   amountPaid: editing.amountPaid,
                   note: editing.note,
                   billImage: editing.billImage,
+                  season: editing.season,
+                  baaliId: editing.baaliId,
                 }
               : undefined
           }

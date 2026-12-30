@@ -23,6 +23,7 @@ import { dbConnect } from "@/lib/mongodb";
 import { Income } from "@/models/Income";
 import { getCurrentUser } from "@/lib/session";
 import { PipelineStage, Types } from "mongoose";
+import { baaliCondition } from "@/lib/baali";
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 100;
@@ -37,6 +38,8 @@ function serialize(doc: Record<string, unknown>) {
     ratePerKg: doc.ratePerKg,
     amountPaid: doc.amountPaid,
     note: doc.note,
+    season: doc.season || undefined,
+    baaliId: doc.baaliId || "",
     billImage: doc.billImage || undefined,
     createdAt: (doc.createdAt as Date).toISOString(),
   };
@@ -62,14 +65,14 @@ export async function GET(req: NextRequest) {
 
   const crop = searchParams.get("crop");
   const month = searchParams.get("month"); // "YYYY-MM"
-  const year = searchParams.get("year"); // "2026"
   const search = searchParams.get("search");
   const status = searchParams.get("status"); // "Paid" | "Partial" | "Due"
 
   const preMatch: Record<string, unknown> = { userId: new Types.ObjectId(user.userId) };
   if (crop && crop !== "All") preMatch.crop = crop;
   if (month) preMatch.date = { $regex: `^${month}` };
-  else if (year && /^\d{4}$/.test(year)) preMatch.date = { $regex: `^${year}-` };
+  const baali = baaliCondition(searchParams.get("baali"));
+  if (baali !== null) preMatch.baaliId = baali;
   if (search) {
     preMatch.$or = [
       { buyer: { $regex: search, $options: "i" } },

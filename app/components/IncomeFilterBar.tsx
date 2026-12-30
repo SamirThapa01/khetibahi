@@ -8,8 +8,8 @@
 import { Search, X } from "lucide-react";
 import { IncomeFilters } from "@/app/hooks/useIncome";
 import { useCrops } from "@/app/hooks/useCrops";
-import { useYear } from "@/app/context/YearContext";
-import { monthOptions } from "@/app/utils/year";
+import { format, subMonths } from "date-fns";
+import BaaliFilter from "@/app/components/BaaliFilter";
 
 interface IncomeFilterBarProps {
   filters: IncomeFilters;
@@ -17,11 +17,19 @@ interface IncomeFilterBarProps {
   onReset: () => void;
 }
 
+function monthOptions() {
+  const months: { value: string; label: string }[] = [];
+  for (let i = 0; i < 12; i++) {
+    const d = subMonths(new Date(), i);
+    months.push({ value: format(d, "yyyy-MM"), label: format(d, "MMMM yyyy") });
+  }
+  return months;
+}
+
 export default function IncomeFilterBar({ filters, onFilter, onReset }: IncomeFilterBarProps) {
   const { crops } = useCrops();
-  const { year } = useYear();
   const hasActiveFilters =
-    filters.crop !== "All" || filters.month !== "" || filters.search !== "" || filters.status !== "All";
+    filters.crop !== "All" || filters.month !== "" || filters.baali !== "All" || filters.search !== "" || filters.status !== "All";
 
   return (
     <div className="bg-surface rounded-2xl border border-line p-4 space-y-3 shadow-soft">
@@ -61,13 +69,15 @@ export default function IncomeFilterBar({ filters, onFilter, onReset }: IncomeFi
           <option value="Due">Due</option>
         </select>
 
+        <BaaliFilter value={filters.baali} onChange={(v) => onFilter("baali", v)} />
+
         <select
           value={filters.month}
           onChange={(e) => onFilter("month", e.target.value)}
           className="flex-1 min-w-[140px] px-3 py-1.5 text-sm rounded-xl border border-line bg-surface text-ink-muted focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
         >
-          <option value="">All of {year}</option>
-          {monthOptions(year).map((m) => (
+          <option value="">All Time</option>
+          {monthOptions().map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
             </option>

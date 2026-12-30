@@ -11,7 +11,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { X, Search, User, Package, Loader2, Inbox } from "lucide-react";
 import { formatNPR, prettyDateWithBS } from "@/app/utils/helpers";
-import { useYear } from "@/app/context/YearContext";
 
 interface BuyerRecord {
   id: string;
@@ -39,7 +38,6 @@ interface BuyerHistoryModalProps {
 
 export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
   const [buyerNames, setBuyerNames] = useState<string[]>([]);
-  const { year } = useYear();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [records, setRecords] = useState<BuyerRecord[] | null>(null);
@@ -63,7 +61,7 @@ export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/income/buyer?name=${encodeURIComponent(name)}&year=${year}`);
+      const res = await fetch(`/api/income/buyer?name=${encodeURIComponent(name)}`);
       if (!res.ok) {
         setError("Could not load this buyer's history.");
         setRecords(null);
@@ -79,7 +77,7 @@ export default function BuyerHistoryModal({ onClose }: BuyerHistoryModalProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [year]);
+  }, []);
 
   function handlePick(name: string) {
     setSelected(name);

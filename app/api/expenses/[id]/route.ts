@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongodb";
 import { Expense } from "@/models/Expense";
 import { getCurrentUser } from "@/lib/session";
+import { checkBaaliId } from "@/lib/baali";
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -17,8 +18,16 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const body = await req.json();
     const { date, category, crop, amount, note, billImage, season, subsidyReceived, subsidyProgram, subsidyAmount } = body;
+    const { baaliId } = body;
 
     await dbConnect();
+
+    // Only change the baali when one was sent, so other edits keep it
+    const checked = baaliId === undefined ? undefined : await checkBaaliId(user.userId, baaliId, crop);
+    if (checked === null) {
+      return NextResponse.json({ error: "That baali is not for this crop." }, { status: 400 });
+    }
+    const baali = checked === undefined ? {} : { baaliId: checked };
 
     // The userId filter here does double duty: it's both "find this
     // document" AND "only if it belongs to you" — one query, no
@@ -27,6 +36,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const updated = await Expense.findOneAndUpdate(
       { _id: id, userId: user.userId },
       {
+        ...baali,
         date,
         category,
         crop,
@@ -54,6 +64,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       note: updated.note,
       billImage: updated.billImage || undefined,
        season: updated.season || undefined,
+      baaliId: updated.baaliId || "",
       subsidyReceived: updated.subsidyReceived || undefined,
       subsidyProgram: updated.subsidyProgram || undefined,
       subsidyAmount: updated.subsidyAmount ?? undefined,

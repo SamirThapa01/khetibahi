@@ -19,8 +19,7 @@ import CategoryChart from "@/app/components/CategoryChart";
 import CashFlowChart from "@/app/components/CashFlowChart";
 import { formatNPR, buildCashFlowSummaries, buildBuyerDues } from "@/app/utils/helpers";
 import { ExpenseFormData } from "@/app/types";
-import { format, parseISO } from "date-fns";
-import { useYear } from "@/app/context/YearContext";
+import { format } from "date-fns";
 import { useBudgets } from "@/app/hooks/useBudgets";
 import { useRecurringExpenses } from "@/app/hooks/useRecurringExpenses";
 import BudgetProgress from "@/app/components/BudgetProgress";
@@ -48,10 +47,7 @@ export default function DashboardPage() {
   const [todayRefresh, setTodayRefresh] = useState(0);
 
   // This month's total (for the "this month" stat card)
-  // For a past year, show its December rather than today's month
-  const { year, isCurrentYear } = useYear();
-  const thisMonthKey = isCurrentYear ? format(new Date(), "yyyy-MM") : `${year}-12`;
-  const monthDate = parseISO(`${thisMonthKey}-01`);
+  const thisMonthKey = format(new Date(), "yyyy-MM");
   const thisMonthTotal = expenses
     .filter((e) => e.date.startsWith(thisMonthKey))
     .reduce((sum, e) => sum + e.amount, 0);
@@ -122,16 +118,16 @@ export default function DashboardPage() {
       {!hasAnyData && (
         <div className="bg-surface rounded-2xl border border-dashed border-line p-10 text-center">
           <Sprout className="w-10 h-10 text-brand mx-auto mb-3" />
-          <h2 className="font-display font-semibold text-ink mb-1">No entries in {year}</h2>
+          <h2 className="font-display font-semibold text-ink mb-1">No expenses yet</h2>
           <p className="text-sm text-ink-muted mb-4">
-            Start tracking your pesticide, seed, and labor costs — add an expense, or pick another year at the top.
+            Start tracking your pesticide, seed, and labor costs — add your first expense.
           </p>
           <button
             onClick={() => setShowForm(true)}
             className="inline-flex items-center gap-2 bg-brand hover:bg-brand-dark text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Add Expense
+            Add First Expense
           </button>
         </div>
       )}
@@ -155,7 +151,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <p className={`text-xs font-semibold uppercase tracking-wide ${netProfit >= 0 ? "text-brand-dark" : "text-negative"}`}>
-                {netProfit >= 0 ? "Net Profit" : "Net Loss"} ({year})
+                {netProfit >= 0 ? "Net Profit" : "Net Loss"} (All Time)
               </p>
               <p className="text-2xl font-display font-bold text-ink tabular-nums">
                 {formatNPR(Math.abs(netProfit))}
@@ -185,9 +181,9 @@ export default function DashboardPage() {
               iconText="text-negative"
             />
             <SummaryCard
-              label={isCurrentYear ? "This Month's Spend" : "December Spend"}
+              label="This Month's Spend"
               value={formatNPR(thisMonthTotal)}
-              sub={format(monthDate, "MMMM yyyy")}
+              sub={format(new Date(), "MMMM yyyy")}
               Icon={Receipt}
               iconBg="bg-accent-soft"
               iconText="text-accent"
@@ -205,7 +201,7 @@ export default function DashboardPage() {
           {/* Cash flow trend — new: income vs. expense over the last 6 months */}
           <div className="bg-surface rounded-2xl border border-line p-5 shadow-soft">
             <h3 className="font-display font-semibold text-ink text-sm mb-1">Cash Flow</h3>
-            <p className="text-xs text-ink-muted mb-2">Income vs. expense, up to 6 months of {year}.</p>
+            <p className="text-xs text-ink-muted mb-2">Income vs. expense, last 6 months.</p>
             <CashFlowChart data={cashFlow} />
           </div>
 
@@ -264,7 +260,7 @@ export default function DashboardPage() {
       <BudgetProgress budgets={thisMonthBudgets} />
     ) : (
       <p className="text-sm text-ink-muted">
-        No budgets set for {format(monthDate, "MMMM")} yet.{" "}
+        No budgets set for {format(new Date(), "MMMM")} yet.{" "}
         <a href="/budgets" className="text-brand font-medium hover:underline">
           Set one
         </a>

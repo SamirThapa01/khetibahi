@@ -46,6 +46,7 @@ export interface IExpense {
   createdAt: Date;
 
    season?: string; 
+  baaliId?: string;
 
   // ── Krishi anudan (government subsidy) tracking ──
   // Purely informational metadata for reporting to cooperatives/Krishi
@@ -67,6 +68,7 @@ const ExpenseSchema = new Schema<IExpense>(
     note: { type: String, default: "", trim: true },
     billImage: { type: String, default: "" },
     season: { type: String, required: false },
+    baaliId: { type: String, default: "" },
 
     subsidyReceived: { type: Boolean, default: false },
     subsidyProgram: { type: String, required: false, trim: true },

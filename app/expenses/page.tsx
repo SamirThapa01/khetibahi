@@ -359,6 +359,8 @@ export default function ExpensesPage() {
                   amount: editing.amount,
                   note: editing.note,
                   billImage: editing.billImage,
+                  season: editing.season,
+                  baaliId: editing.baaliId,
                   subsidyReceived: editing.subsidyReceived,
                   subsidyProgram: editing.subsidyProgram,
                   subsidyAmount: editing.subsidyAmount,

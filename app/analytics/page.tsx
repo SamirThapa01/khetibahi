@@ -18,7 +18,6 @@ import MonthlyTrendChart from "@/app/components/MonthlyTrendChart";
 import { formatNPR, buildCropProfitLoss, buildPaymentStatusSummary, buildBuyerDues, prettyDateWithBS } from "@/app/utils/helpers";
 import { CropType } from "@/app/types";
 import { AnalyticsSkeleton } from "@/app/components/Skeleton";
-import { useYear } from "@/app/context/YearContext";
 
 const STATUS_META = {
   Paid:    { label: "Paid",    Icon: CheckCircle2,     text: "text-brand",    bg: "bg-brand-soft",    bar: "bg-brand" },
@@ -28,7 +27,6 @@ const STATUS_META = {
 
 export default function AnalyticsPage() {
   const { expenses, monthlySummaries, isLoaded } = useExpenses();
-  const { year } = useYear();
   const { income, isLoaded: incomeLoaded } = useIncome();
   const { crops, loading: cropsLoading } = useCrops();
 
@@ -59,7 +57,7 @@ export default function AnalyticsPage() {
 
   const maxCropTotal = cropTotals[0]?.total ?? 1;
 
-  // Payment status breakdown — how much of this year's income is Paid vs Partial vs Due
+  // Payment status breakdown — how much of all-time income is Paid vs Partial vs Due
   const statusSummary = useMemo(() => buildPaymentStatusSummary(income), [income]);
   const totalAllIncome = statusSummary.reduce((sum, s) => sum + s.total, 0) || 1;
 
@@ -92,7 +90,7 @@ export default function AnalyticsPage() {
     return (
       <div className="bg-surface rounded-2xl border border-dashed border-line p-10 text-center">
         <BarChart3 className="w-10 h-10 text-ink-faint mx-auto mb-3" />
-        <h2 className="font-display font-semibold text-ink mb-1">Nothing to analyze in {year}</h2>
+        <h2 className="font-display font-semibold text-ink mb-1">Nothing to analyze yet</h2>
         <p className="text-sm text-ink-muted">
           Add a few expenses and sales first, then come back here for trends and profit/loss.
         </p>

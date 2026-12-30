@@ -9,8 +9,8 @@ import { Search, X } from "lucide-react";
 import { ExpenseFilters } from "@/app/hooks/useExpenses";
 import { CATEGORIES } from "@/app/utils/constants";
 import { useCrops } from "@/app/hooks/useCrops";
-import { useYear } from "@/app/context/YearContext";
-import { monthOptions } from "@/app/utils/year";
+import { format, subMonths } from "date-fns";
+import BaaliFilter from "@/app/components/BaaliFilter";
 
 interface FilterBarProps {
   filters: ExpenseFilters;
@@ -18,13 +18,22 @@ interface FilterBarProps {
   onReset: () => void;
 }
 
+/** Last 12 months as "YYYY-MM" options */
+function monthOptions() {
+  const months: { value: string; label: string }[] = [];
+  for (let i = 0; i < 12; i++) {
+    const d = subMonths(new Date(), i);
+    months.push({ value: format(d, "yyyy-MM"), label: format(d, "MMMM yyyy") });
+  }
+  return months;
+}
+
 export default function FilterBar({ filters, onFilter, onReset }: FilterBarProps) {
   const { crops } = useCrops();
-  const { year } = useYear();
   const hasActiveFilters =
     filters.category !== "All" ||
     filters.crop !== "All" ||
-    filters.month !== "" ||
+    filters.month !== "" || filters.baali !== "All" ||
     filters.search !== "";
 
   return (
@@ -72,13 +81,15 @@ export default function FilterBar({ filters, onFilter, onReset }: FilterBarProps
         </select>
 
         {/* Month filter */}
+        <BaaliFilter value={filters.baali} onChange={(v) => onFilter("baali", v)} />
+
         <select
           value={filters.month}
           onChange={(e) => onFilter("month", e.target.value)}
           className="flex-1 min-w-[140px] px-3 py-1.5 text-sm rounded-xl border border-line bg-surface text-ink-muted focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
         >
-          <option value="">All of {year}</option>
-          {monthOptions(year).map((m) => (
+          <option value="">All Time</option>
+          {monthOptions().map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
             </option>

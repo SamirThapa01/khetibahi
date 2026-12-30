@@ -35,6 +35,7 @@ export interface Expense {
   createdAt: string;    // ISO timestamp — when the user added it
   
   season?: string;
+  baaliId?: string;     // which planting; "" or missing = General
 
   // ── Krishi anudan (government subsidy) tracking ──
   // Informational only — never affects `amount` or any existing totals.
@@ -59,6 +60,7 @@ export interface Income {
   billImage?: string;    // optional receipt/bill photo, stored as a base64 data URL
   createdAt: string;
   season?: string;
+  baaliId?: string;     // which planting; "" or missing = General
 }
 
 /** What the add/edit income form holds before it becomes an Income record */

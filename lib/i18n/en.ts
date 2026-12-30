@@ -29,6 +29,7 @@ const en = {
   "nav.budgets": "Budgets",
   "nav.recurring": "Recurring",
   "nav.crops": "Crops",
+  "nav.baali": "Baali",
   "nav.analytics": "Analytics",
   "nav.stats": "Stats",
 

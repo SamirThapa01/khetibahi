@@ -6,15 +6,16 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { X, Save, AlertTriangle } from "lucide-react";
 import { ExpenseFormData } from "@/app/types";
-import { CATEGORIES, SEASONS, SUBSIDY_PROGRAMS } from "@/app/utils/constants";
+import { CATEGORIES, SUBSIDY_PROGRAMS } from "@/app/utils/constants";
 import { todayISO } from "@/app/utils/helpers";
 import { adToBS } from "@/app/utils/nepaliDate";
 import ImageUploadField from "@/app/components/ImageUploadField";
 import { useCrops } from "@/app/hooks/useCrops";
 import { useTodayEntries } from "@/app/hooks/useTodayEntries";
+import BaaliSelect from "@/app/components/BaaliSelect";
 
 interface ExpenseFormProps {
   onSubmit: (data: ExpenseFormData) => void;
@@ -102,8 +103,15 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData, editingId
     onSubmit(form);
   }
 
+  const setBaali = useCallback((baaliId: string) => setForm((prev) => ({ ...prev, baaliId })), []);
+
   function set<K extends keyof ExpenseFormData>(key: K, value: ExpenseFormData[K]) {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setForm((prev) => ({
+      ...prev,
+      [key]: value,
+      // A baali belongs to one crop
+      ...(key === "crop" && value !== prev.crop && { baaliId: "" }),
+    }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
   }
 
@@ -223,25 +231,14 @@ export default function ExpenseForm({ onSubmit, onCancel, initialData, editingId
             )}
           </div>
 
-          {/* Season */}
-          <div>
-            <label className="block text-sm font-medium text-ink-muted mb-1">
-              Season <span className="text-ink-faint">(optional)</span>
-            </label>
-            <input
-              list="seasons"
-              type="text"
-              value={form.season ?? ""}
-              onChange={(e) => set("season", e.target.value)}
-              placeholder="e.g. Kharif 2026"
-              className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-ink text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-            />
-            <datalist id="seasons">
-              {SEASONS.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-          </div>
+          {/* Which planting */}
+          <BaaliSelect
+            crop={form.crop}
+            date={form.date}
+            value={form.baaliId}
+            autoPick={!initialData}
+            onChange={setBaali}
+          />
 
           {/* Amount */}
           <div>
